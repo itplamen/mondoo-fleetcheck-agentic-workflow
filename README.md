@@ -1,6 +1,6 @@
 # fleetcheck
 
-Go CVE findings service with a weekly patch-plan email. Built with Claude Code, Spec-Driven Development, test-first, by a 5-agent pipeline with a human in the loop.
+Go CVE findings service with a weekly patch-plan email. Built with Claude Code, Spec-Driven Development, test-first, by a 5-agent pipeline with a human in the loop. Fleetcheck ingests scan reports from machines in a customer's fleet, matches the installed packages against a CVE feed, and serves the resulting findings over HTTP and a small web page.
 
 ## How it works
 
@@ -42,12 +42,6 @@ flowchart TD
     R -->|"APPROVED"| W[documenter]
     W -->|"commit: docs"| E["next slice"]
 ```
-
-
-
-Fleetcheck ingests scan reports from machines in a customer's fleet, matches
-the installed packages against a CVE feed, and serves the resulting findings
-over HTTP and a small web page.
 
 ## Running it
 
