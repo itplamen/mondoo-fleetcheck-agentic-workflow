@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>fleetcheck findings</title>
+</head>
+<body>
+<h1>fleetcheck findings</h1>
+<p>space: space-1</p>
+<table id="findings" border="1" cellpadding="4" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Asset</th>
+      <th>Package</th>
+      <th>Installed</th>
+      <th>Fixed</th>
+      <th>CVE</th>
+      <th>Severity</th>
+      <th>CVSS</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+fetch('/v1/findings?space=space-1')
+  .then(function (res) { return res.json(); })
+  .then(function (findings) {
+    var tbody = document.querySelector('#findings tbody');
+    findings.forEach(function (f) {
+      var row = document.createElement('tr');
+      [f.AssetName, f.PackageName, f.PackageVersion, f.FixedVersion, f.CVEID, f.Severity, f.CVSS].forEach(function (val) {
+        var td = document.createElement('td');
+        td.textContent = val;
+        row.appendChild(td);
+      });
+      tbody.appendChild(row);
+    });
+  });
+</script>
+</body>
+</html>
