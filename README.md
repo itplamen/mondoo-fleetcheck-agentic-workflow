@@ -1,5 +1,50 @@
 # fleetcheck
 
+Go CVE findings service with a weekly patch-plan email. Built with Claude Code, Spec-Driven Development, test-first, by a 5-agent pipeline with a human in the loop.
+
+## How it works
+
+```mermaid
+flowchart LR
+    SC["Scanner or seed"] -->|"POST /v1/scans"| API["Go server (net/http)"]
+    API --> ING["ingest"] --> DB[("Postgres")]
+    API -->|"GET /v1/findings"| VULN["store + vuln match"] --> DB
+    API -->|"GET /v1/remediation"| PP["patchplan"]
+    LOOP["report.Loop (weekly)"] --> PP
+    LOOP -->|"claim run, store files"| DB
+    LOOP -->|"SMTP"| MAIL["Mail server (Mailpit)"]
+    MAIL --> LEAD["Security lead"]
+    LEAD -->|"GET /v1/reports/{id}/{file}"| API
+```
+
+### Spec-Driven Development and Agent Pipeline
+
+The main Claude Code session is the orchestrator. `/run-slice <N>` (`.claude/skills/run-slice/`) runs one slice in a new session and starts five agents (`.claude/agents/`)
+
+| Agent | Model | Job |
+|---|---|---|
+| `spec-creator` | Opus 5.5 | Writes the slice spec. Returns open questions. |
+| `qa` | Opus 5.5 | Writes failing tests and stubs before the code. |
+| `developer` | Sonnet 5.5 | Writes code until the tests pass. Never edits tests. |
+| `reviewer` | Opus 5.5 | Runs the checks. Compares tests and code with the spec. Changes no files. |
+| `documenter` | Sonnet 5.5 | Updates README, CLAUDE.md, NOTES.md and the spend row. |
+
+```mermaid
+flowchart TD
+    P["PLAN.md, slice N"] --> S[spec-creator]
+    S <-->|"questions and answers"| H(["human developer"])
+    S -->|"commit: docs(spec)"| Q[qa]
+    Q -->|"commit: test"| D[developer]
+    D -->|"commit: feat"| R[reviewer]
+    R -->|"test blocker"| Q
+    R -->|"code blocker"| D
+    R -->|"spec blocker, human decides"| S
+    R -->|"APPROVED"| W[documenter]
+    W -->|"commit: docs"| E["next slice"]
+```
+
+
+
 Fleetcheck ingests scan reports from machines in a customer's fleet, matches
 the installed packages against a CVE feed, and serves the resulting findings
 over HTTP and a small web page.
